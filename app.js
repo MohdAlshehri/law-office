@@ -43,7 +43,7 @@ const short = id => { const p = S.team.find(x => x.id === id); return p ? p.full
 const initials = n => (n || '؟').replace(/^(د\.|أ\.)\s*/, '').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join(' ');
 const toISO = v => v ? v + ':00+03:00' : null; // datetime-local بتوقيت الرياض
 const badge = s => `<span class="badge ${ST[s]?.[1] || ''}">${ST[s]?.[0] || s}</span>`;
-const label = c => `${c.file_no || ''} — ${c.clients?.name || ''}`;
+const label = c => `\u2066${c.file_no || ''}\u2069 — ${c.clients?.name || ''}`;
 
 async function q(p) { const { data, error } = await p; if (error) throw error; return data; }
 async function rpc(fn, args) {
@@ -101,7 +101,7 @@ async function loadMe(uid) {
   if (!me.active) throw new Error('هذا الحساب موقوف');
   S.me = me; S.set = set; S.team = team;
 }
-function hideSplash() { const s = $('#splash'); s.classList.add('out'); setTimeout(() => s.remove(), 400); }
+function hideSplash() { const s = $('#splash'); if (!s) return; s.classList.add('out'); setTimeout(() => s.remove(), 400); }
 
 /* ---------- login ---------- */
 function showLogin(msg) {
@@ -135,7 +135,7 @@ function showLogin(msg) {
     b.disabled = true; b.textContent = 'جارٍ الدخول...';
     const { data, error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.pass.value });
     if (error) { err.textContent = cleanErr(error); err.hidden = false; b.disabled = false; b.textContent = 'دخول'; return; }
-    try { await loadMe(data.user.id); location.hash = '#/home'; showApp(); }
+    try { await loadMe(data.user.id); history.replaceState(null, '', '#/home'); showApp(); }
     catch (x) { err.textContent = cleanErr(x); err.hidden = false; b.disabled = false; b.textContent = 'دخول'; await sb.auth.signOut(); }
   };
 }
@@ -187,6 +187,7 @@ addEventListener('hashchange', () => S.me && route());
 
 const PAGES = {};
 async function route() {
+  if (!$('#pg')) return;
   const h = location.hash.replace(/^#\//, '') || 'home';
   const [name, id] = h.split('/');
   const page = PAGES[name] ? name : 'home';
@@ -397,7 +398,7 @@ function newCase() {
 PAGES.case = async (pg, id) => {
   const c = await q(sb.from('cases').select(CASE_SEL).eq('id', id).maybeSingle());
   if (!c) { title('القضية'); pg.innerHTML = '<div class="card"><div class="empty"><b>🔒</b>القضية غير موجودة أو ليست ضمن صلاحياتك</div></div>'; return; }
-  title(c.file_no + ' — ' + c.clients.name);
+  title(label(c));
   const fin = isFin();
   const [sess, tasks, ev, f, inst, pays, mon] = await Promise.all([
     q(sb.from('sessions').select('*').eq('case_id', id).order('starts_at', { ascending: false })),
@@ -415,7 +416,7 @@ PAGES.case = async (pg, id) => {
   // أزرار حسب الدور والحالة — الخطوة التالية أولاً
   const B = [];
   if (c.status === 'awaiting_sign' && fin) B.push(['sign', '✍️ تم توقيع العقد', 'gold']);
-  if ((r === 'gm' || r === 'mgr') && open) B.push(['assign', c.lawyer_id ? '🔄 تحويل لمحامٍ آخر' : '👤 إسناد لمحامٍ', c.lawyer_id ? 'ghost' : 'gold']);
+  if ((r === 'gm' || r === 'mgr') && open && c.status !== 'awaiting_sign') B.push(['assign', c.lawyer_id ? '🔄 تحويل لمحامٍ آخر' : '👤 إسناد لمحامٍ', c.lawyer_id ? 'ghost' : 'gold']);
   if (canWork && open && c.lawyer_id) { B.push(['sess', '⚖️ موعد جلسة', '']); B.push(['task', '📌 مهمة', 'soft']); B.push(['agency', '📄 الوكالة', 'soft']); }
   if (fin && open) B.push(['pay', '💰 تسجيل سداد', 'soft']);
   if (isOffice() && c.status === 'active') B.push(['close', 'إغلاق القضية', 'ghost']);

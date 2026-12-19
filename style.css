@@ -111,7 +111,7 @@ input[type=date].in,input[type=datetime-local].in,input[type=email].in,input[typ
 .iconbtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;position:relative;font-size:18px;flex:none}
 .iconbtn .dot{position:absolute;top:-4px;left:-4px;background:var(--red);color:#fff;font-size:11px;min-width:19px;height:19px;border-radius:10px;display:grid;place-items:center;padding:0 5px;font-weight:800;border:2px solid var(--bg)}
 .demo-bar{background:var(--gold2);color:#7a5c2a;font-size:13px;text-align:center;padding:7px 12px;border-bottom:1px solid #eadcc0}
-.page{padding:6px 28px 40px;max-width:1180px;width:100%}
+.page{padding:6px 28px 40px;max-width:1240px;width:100%;margin:0 auto}
 .bnav{display:none}
 
 @media (max-width:900px){
