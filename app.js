@@ -105,7 +105,7 @@ function hideSplash() { const s = $('#splash'); if (!s) return; s.classList.add(
 
 /* ---------- login ---------- */
 function showLogin(msg) {
-  hideSplash();
+  hideSplash(); document.title = 'تسجيل الدخول — نظام إدارة المكتب';
   $('#root').innerHTML = `<div class="login">
     <section class="login-hero">
       <div class="brand"><img src="mark.png" alt=""><div><b>مكتب النموذج</b><span>للمحاماة والاستشارات القانونية</span></div></div>
@@ -168,7 +168,7 @@ function showApp() {
       <button class="iconbtn" style="background:transparent;border-color:rgba(255,255,255,.2);color:#fff" id="lo" title="خروج">⎋</button></div>
     </aside>
     <div class="main">
-      ${S.set.demo_mode ? '<div class="demo-bar">🎯 نسخة تجريبية ببيانات وهمية — جرّب بحرية، والبريد يظهر في صفحة «البريد»</div>' : ''}
+      ${S.set.demo_mode ? '<div class="demo-bar">🎯 نسخة تجريبية ببيانات وهمية<span class="dl"> — جرّب بحرية، والبريد يظهر في صفحة «البريد»</span></div>' : ''}
       <header class="top" id="top"><button class="iconbtn back" id="back" aria-label="رجوع">→</button><img class="mlogo" src="mark.png" alt="">
         <h1 id="ttl"></h1><button class="iconbtn" id="bell" aria-label="التنبيهات">🔔<span class="dot" id="bdot" hidden></span></button></header>
       <main class="page" id="pg"></main>
